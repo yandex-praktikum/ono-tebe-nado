@@ -12,11 +12,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: Check if the repository is private
         run: exit 1
         if: ${{github.event.repository.private}}
+      - name: Load SourceCraft test action
+        shell: bash
+        env:
+          ACTION_COMMIT: 6512466e3412b09fc307f07f4e73be3135a9ddc9
+        run: |
+          set -euo pipefail
+          target=.github/actions/test-project-action
+          GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/usr/bin/false \
+            git -c credential.helper= -c http.extraHeader= clone --quiet --no-checkout \
+              https://git.sourcecraft.dev/practicum/test-project-action.git "$target"
+          git -C "$target" checkout --quiet --detach "$ACTION_COMMIT"
+          test "$(git -C "$target" rev-parse HEAD)" = "$ACTION_COMMIT"
       - name: Tests
-        uses: Yandex-Practicum/test-project-action@v1
+        uses: ./.github/actions/test-project-action
         with:
           project: 'ono-tebe-nado'
