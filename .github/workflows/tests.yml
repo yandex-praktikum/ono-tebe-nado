@@ -19,15 +19,15 @@ jobs:
       - name: Load SourceCraft test action
         shell: bash
         env:
-          ACTION_COMMIT: 6512466e3412b09fc307f07f4e73be3135a9ddc9
+          ACTION_REF: main
         run: |
           set -euo pipefail
           target=.github/actions/test-project-action
           GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/usr/bin/false \
-            git -c credential.helper= -c http.extraHeader= clone --quiet --no-checkout \
+            git -c credential.helper= -c http.extraHeader= clone --quiet \
+              --branch "$ACTION_REF" --single-branch --depth 1 \
               https://git.sourcecraft.dev/practicum/test-project-action.git "$target"
-          git -C "$target" checkout --quiet --detach "$ACTION_COMMIT"
-          test "$(git -C "$target" rev-parse HEAD)" = "$ACTION_COMMIT"
+          echo "SourceCraft action commit: $(git -C "$target" rev-parse HEAD)"
       - name: Tests
         uses: ./.github/actions/test-project-action
         with:
